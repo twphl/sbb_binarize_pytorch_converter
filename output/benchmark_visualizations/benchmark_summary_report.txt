@@ -1,0 +1,44 @@
+SBB BINARIZER PERFORMANCE ANALYSIS REPORT
+==================================================
+
+Generated: 2025-09-20T15:02:26.299220
+
+SYSTEM INFORMATION:
+--------------------
+Platform: Linux-6.1.0-37-amd64-x86_64-with-glibc2.36
+Python Version: 3.11.2
+CPU Cores: 32
+Memory: 251.67 GB total
+GPU: NVIDIA L40S (44.53 GB)
+
+OVERALL PERFORMANCE:
+--------------------
+Images Tested: 5
+Total Benchmarks: 10
+Average Speedup: 5.4x
+Total Time Saved: 44.8 seconds
+Performance Category: EXCELLENT
+
+PATCHES MODE PERFORMANCE:
+-------------------------
+TensorFlow Average: 10.11s (±6.65)
+PyTorch Average: 1.25s (±0.88)
+Speedup: 8.5x (±1.0)
+TensorFlow Throughput: 0.9 MP/s
+PyTorch Throughput: 7.7 MP/s
+
+FULL MODE PERFORMANCE:
+----------------------
+TensorFlow Average: 0.239s (±0.095)
+PyTorch Average: 0.126s (±0.081)
+Speedup: 2.3x (±1.0)
+TensorFlow Throughput: 36.1 MP/s
+PyTorch Throughput: 74.0 MP/s
+
+KEY FINDINGS:
+-------------
+• PyTorch is 8.5x faster in patches mode
+• PyTorch is 2.3x faster in full mode
+• Patches mode shows higher absolute speedup but longer execution times
+• Full mode is faster overall but with lower relative speedup
+• Total time saved: 44.8 seconds across all tests
