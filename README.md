@@ -295,7 +295,9 @@ The inspector tool provides detailed analysis of TensorFlow SavedModels:
 - **Summary statistics**: Aggregated benchmark results
 - **Visualization assets**: Charts and performance graphs
 
-## � Visualization Gallery
+## 📊 Visualization Gallery
+
+T## 📈 Visualization Gallery
 
 The benchmarking system generates comprehensive visualizations to help analyze performance:
 
@@ -319,17 +321,10 @@ The benchmarking system generates comprehensive visualizations to help analyze p
 ![Time Savings Chart](output/benchmark_visualizations/time_savings_chart.png)
 *Projected time and cost savings for different processing volumes*
 
-### Detailed Timing Analysis
-![Detailed Timing Analysis](output/benchmark_visualizations/detailed_timing_analysis.png)
-*Per-image performance breakdown for both processing modes*
-
-### Performance Dashboard
-![Performance Dashboard](output/benchmark_visualizations/performance_dashboard.png)
-*Comprehensive system performance overview with correlation analysis*
-
-### Correlation Analysis
-![Correlation Analysis](output/benchmark_visualizations/correlation_analysis.png)
-*Statistical correlation between image properties and processing performance*
+### Additional Analysis Charts
+- **Detailed Timing Analysis**: Per-image performance breakdown for both processing modes
+- **Performance Dashboard**: Comprehensive system performance overview with correlation analysis
+- **Statistical Correlation Analysis**: Correlation between image properties and processing performance
 
 All visualizations include:
 - **Clear directional indicators** ("Lower is Better" vs "Higher is Better")
@@ -338,7 +333,7 @@ All visualizations include:
 - **Professional formatting** suitable for reports and presentations
 - **Advanced visual techniques** including heatmaps, radar charts, and waterfall diagrams
 
-## �🐛 Troubleshooting
+## 🐛 Troubleshooting
 
 ### Common Issues
 
