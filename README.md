@@ -1,8 +1,14 @@
-# SBB Binarize PyTorch Converter
+# SBB Binarizer PyTorch Converter
 
 🔧 **Interactive tool for converting the SBB Binarizer component from Eynollah to PyTorch**
 
 This project provides a toolkit for converting the binarizer model and code component from the [Eynollah project](https://github.com/qurator-spk/eynollah/) of the SBB (Staatsbibliothek zu Berlin) from TensorFlow to PyTorch format, with testing, benchmarking, and visualization capabilities.
+
+## 📊 Performance Summary
+
+![Performance Summary](output/benchmark_visualizations/readme_summary.png)
+
+*Comprehensive performance comparison showing significant PyTorch speedup across different processing modes*
 
 ## 🌟 Features
 
@@ -287,7 +293,33 @@ The inspector tool provides detailed analysis of TensorFlow SavedModels:
 - **Summary statistics**: Aggregated benchmark results
 - **Visualization assets**: Charts and performance graphs
 
-## 🐛 Troubleshooting
+## � Visualization Gallery
+
+The benchmarking system generates comprehensive visualizations to help analyze performance:
+
+### Performance Comparison
+![Performance Comparison](output/benchmark_visualizations/performance_comparison.png)
+*Side-by-side comparison of execution times, speedup ratios, and throughput metrics*
+
+### Detailed Timing Analysis
+![Detailed Timing Analysis](output/benchmark_visualizations/detailed_timing_analysis.png)
+*Per-image performance breakdown for both processing modes*
+
+### Performance Dashboard
+![Performance Dashboard](output/benchmark_visualizations/performance_dashboard.png)
+*Comprehensive system performance overview with correlation analysis*
+
+### Correlation Analysis
+![Correlation Analysis](output/benchmark_visualizations/correlation_analysis.png)
+*Statistical correlation between image properties and processing performance*
+
+All visualizations include:
+- **Clear directional indicators** ("Lower is Better" vs "Higher is Better")
+- **Adaptive label positioning** for charts with large value differences
+- **Statistical confidence intervals** and error bars
+- **Professional formatting** suitable for reports and presentations
+
+## �🐛 Troubleshooting
 
 ### Common Issues
 

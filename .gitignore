@@ -243,8 +243,11 @@ $RECYCLE.BIN/
 data/models/
 #data/test_images/
 
-# Exclude all output directories
+# Exclude all output directories except benchmark visualizations
 output/
+!output/benchmark_visualizations/
+!output/benchmark_visualizations/*.png
+!output/benchmark_visualizations/*.txt
 
 # Exclude any temporary or cache files
 *.tmp

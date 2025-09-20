@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 from typing import Optional, Tuple
 
-import matplotlib.pyplot as plt # type: ignore
+import matplotlib.pyplot as plt  # type: ignore
 import numpy as np
 import seaborn as sns
 
@@ -117,27 +117,37 @@ class BenchmarkVisualizer:
             labels,
             times_patches,
             yerr=times_patches_std,
-            capsize=5,
+            capsize=2,  # Smaller caps for cleaner look
             alpha=0.8,
             color=["#ff7f0e", "#2ca02c"],
+            error_kw={
+                "elinewidth": 1,
+                "alpha": 0.7,
+            },  # Thinner, more transparent error bars
         )
         ax1.set_title("Execution Time - Patches Mode", fontweight="bold")
-        ax1.set_ylabel("Time (seconds)")
-        ax1.set_ylim(0, max(times_patches) * 1.2)
+        ax1.set_ylabel("Time (seconds) - Lower is Better")
 
-        # Add value labels on bars
+        # Set y-limits dynamically to accommodate large differences and text labels
+        max_val = max(times_patches) + max(times_patches_std)
+        ax1.set_ylim(0, max_val * 1.25)  # Increased space for text labels
+
+        # Add value labels on bars - always position above error bars
         for bar, time, std in zip(bars1, times_patches, times_patches_std):
             height = bar.get_height()
+            # Always position text above the error bar
+            y_pos = height + std + max_val * 0.03
+
             ax1.text(
                 bar.get_x() + bar.get_width() / 2.0,
-                height + std + 0.1,
+                y_pos,
                 f"{time:.2f}s\n±{std:.2f}",
                 ha="center",
                 va="bottom",
                 fontweight="bold",
-            )
-
-        # 2. Execution Time Comparison (Full Mode)
+                color="black",
+                fontsize=9,
+            )  # 2. Execution Time Comparison (Full Mode)
         full_data = self.summary_data["summary_stats"]["full_mode"]
         times_full = [full_data["tf_mean"], full_data["pytorch_mean"]]
         times_full_std = [full_data["tf_std"], full_data["pytorch_std"]]
@@ -146,24 +156,36 @@ class BenchmarkVisualizer:
             labels,
             times_full,
             yerr=times_full_std,
-            capsize=5,
+            capsize=2,  # Smaller caps for cleaner look
             alpha=0.8,
             color=["#ff7f0e", "#2ca02c"],
+            error_kw={
+                "elinewidth": 1,
+                "alpha": 0.7,
+            },  # Thinner, more transparent error bars
         )
         ax2.set_title("Execution Time - Full Mode", fontweight="bold")
-        ax2.set_ylabel("Time (seconds)")
-        ax2.set_ylim(0, max(times_full) * 1.3)
+        ax2.set_ylabel("Time (seconds) - Lower is Better")
 
-        # Add value labels on bars
+        # Set y-limits dynamically to accommodate differences and text labels
+        max_val_full = max(times_full) + max(times_full_std)
+        ax2.set_ylim(0, max_val_full * 1.25)  # Increased space for text labels
+
+        # Add value labels on bars - always position above error bars
         for bar, time, std in zip(bars2, times_full, times_full_std):
             height = bar.get_height()
+            # Always position text above the error bar
+            y_pos = height + std + max_val_full * 0.03
+
             ax2.text(
                 bar.get_x() + bar.get_width() / 2.0,
-                height + std + 0.01,
+                y_pos,
                 f"{time:.3f}s\n±{std:.3f}",
                 ha="center",
                 va="bottom",
                 fontweight="bold",
+                color="black",
+                fontsize=9,
             )
 
         # 3. Speedup Ratios
@@ -175,12 +197,16 @@ class BenchmarkVisualizer:
             mode_labels,
             speedups,
             yerr=speedups_std,
-            capsize=5,
+            capsize=2,  # Smaller caps for cleaner look
             alpha=0.8,
             color=["#d62728", "#9467bd"],
+            error_kw={
+                "elinewidth": 1,
+                "alpha": 0.7,
+            },  # Thinner, more transparent error bars
         )
         ax3.set_title("PyTorch Speedup Factor", fontweight="bold")
-        ax3.set_ylabel("Speedup Ratio (x times faster)")
+        ax3.set_ylabel("Speedup Ratio (x times faster) - Higher is Better")
         ax3.axhline(y=1, color="black", linestyle="--", alpha=0.5, label="No speedup")
         ax3.set_ylim(0, max(speedups) * 1.2)
 
@@ -227,23 +253,26 @@ class BenchmarkVisualizer:
         )
 
         ax4.set_title("Throughput Comparison", fontweight="bold")
-        ax4.set_ylabel("Throughput (Megapixels/second)")
+        ax4.set_ylabel("Throughput (Megapixels/second) - Higher is Better")
         ax4.set_xlabel("Processing Mode")
         ax4.set_xticks(x)
         ax4.set_xticklabels(mode_labels)
         ax4.legend()
 
-        # Add value labels on bars
+        # Add value labels on bars with better positioning
         for bars in [bars4_tf, bars4_pt]:
             for bar in bars:
                 height = bar.get_height()
+                # Use adaptive positioning for throughput values
+                y_offset = max(0.02 * ax4.get_ylim()[1], 0.1)
                 ax4.text(
                     bar.get_x() + bar.get_width() / 2.0,
-                    height + 0.5,
+                    height + y_offset,
                     f"{height:.1f}",
                     ha="center",
                     va="bottom",
                     fontweight="bold",
+                    fontsize=9,
                 )
 
         plt.tight_layout()
@@ -303,7 +332,7 @@ class BenchmarkVisualizer:
             color="#2ca02c",
         )
         ax1.set_title("Execution Time by Image - Patches Mode", fontweight="bold")
-        ax1.set_ylabel("Time (seconds)")
+        ax1.set_ylabel("Time (seconds) - Lower is Better")
         ax1.set_xlabel("Image")
         ax1.set_xticks(x)
         ax1.set_xticklabels(image_labels, rotation=45, ha="right")
@@ -328,7 +357,7 @@ class BenchmarkVisualizer:
             color="#2ca02c",
         )
         ax2.set_title("Execution Time by Image - Full Mode", fontweight="bold")
-        ax2.set_ylabel("Time (seconds)")
+        ax2.set_ylabel("Time (seconds) - Lower is Better")
         ax2.set_xlabel("Image")
         ax2.set_xticks(x)
         ax2.set_xticklabels(image_labels, rotation=45, ha="right")
@@ -338,7 +367,7 @@ class BenchmarkVisualizer:
         # 3. Speedup by Image - Patches Mode
         bars3 = ax3.bar(image_labels, speedup_patches, alpha=0.8, color="#d62728")
         ax3.set_title("PyTorch Speedup by Image - Patches Mode", fontweight="bold")
-        ax3.set_ylabel("Speedup Ratio (x times faster)")
+        ax3.set_ylabel("Speedup Ratio - Higher is Better")
         ax3.set_xlabel("Image")
         ax3.tick_params(axis="x", rotation=45)
         ax3.axhline(y=1, color="black", linestyle="--", alpha=0.5)
@@ -359,7 +388,7 @@ class BenchmarkVisualizer:
         # 4. Speedup by Image - Full Mode
         bars4 = ax4.bar(image_labels, speedup_full, alpha=0.8, color="#9467bd")
         ax4.set_title("PyTorch Speedup by Image - Full Mode", fontweight="bold")
-        ax4.set_ylabel("Speedup Ratio (x times faster)")
+        ax4.set_ylabel("Speedup Ratio - Higher is Better")
         ax4.set_xlabel("Image")
         ax4.tick_params(axis="x", rotation=45)
         ax4.axhline(y=1, color="black", linestyle="--", alpha=0.5)
@@ -672,23 +701,36 @@ Overall Performance:
         ax_times.set_title(
             "Average Execution Time Comparison", fontweight="bold", fontsize=14
         )
-        ax_times.set_ylabel("Time (seconds)")
+        ax_times.set_ylabel("Time (seconds) - Lower is Better")
         ax_times.set_xticks(x)
         ax_times.set_xticklabels(modes)
         ax_times.legend()
         ax_times.grid(True, alpha=0.3)
 
-        # Add value labels on bars
-        for bars in [bars1, bars2]:
+        # Add value labels on bars with adaptive positioning
+        for bars, is_tf in zip([bars1, bars2], [True, False]):
             for bar in bars:
                 height = bar.get_height()
+                max_height = max(tf_times + pytorch_times)
+
+                # Position text inside very tall bars, outside others
+                if height > max_height * 0.6:
+                    y_pos = height * 0.5
+                    va = "center"
+                    color = "white"
+                else:
+                    y_pos = height + max_height * 0.02
+                    va = "bottom"
+                    color = "black"
+
                 ax_times.text(
                     bar.get_x() + bar.get_width() / 2.0,
-                    height + height * 0.01,
+                    y_pos,
                     f"{height:.2f}s" if height > 1 else f"{height:.3f}s",
                     ha="center",
-                    va="bottom",
+                    va=va,
                     fontweight="bold",
+                    color=color,
                 )
 
         # Throughput comparison
@@ -723,7 +765,7 @@ Overall Performance:
         ax_throughput.set_title(
             "Throughput Comparison (Megapixels/second)", fontweight="bold", fontsize=14
         )
-        ax_throughput.set_ylabel("Throughput (MP/s)")
+        ax_throughput.set_ylabel("Throughput (MP/s) - Higher is Better")
         ax_throughput.set_xticks(x)
         ax_throughput.set_xticklabels(modes)
         ax_throughput.legend()
@@ -775,7 +817,9 @@ Overall Performance:
             ax_individual.set_title(
                 "PyTorch Speedup by Individual Image", fontweight="bold", fontsize=14
             )
-            ax_individual.set_ylabel("Speedup Ratio (x times faster)")
+            ax_individual.set_ylabel(
+                "Speedup Ratio (x times faster) - Higher is Better"
+            )
             ax_individual.set_xlabel("Test Images")
             ax_individual.set_xticks(x_ind)
             ax_individual.set_xticklabels(image_names, rotation=45, ha="right")
@@ -869,6 +913,151 @@ Overall Performance:
         ax.set_aspect("equal")
         ax.axis("off")
 
+    def create_readme_summary_chart(self):
+        """Create a compact summary chart perfect for README headers"""
+        if not self.summary_data:
+            return
+
+        fig, axes = plt.subplots(1, 4, figsize=(16, 4))
+        fig.suptitle(
+            "SBB Binarizer: TensorFlow → PyTorch Performance Summary",
+            fontsize=14,
+            fontweight="bold",
+            y=0.95,
+        )
+
+        # Key metrics
+        patches_data = self.summary_data["summary_stats"]["patches_mode"]
+        full_data = self.summary_data["summary_stats"]["full_mode"]
+        overall = self.summary_data["summary_stats"]["overall"]
+
+        # 1. Average Speedup
+        speedups = [patches_data["speedup_mean"], full_data["speedup_mean"]]
+        labels = ["Patches\nMode", "Full\nMode"]
+
+        bars1 = axes[0].bar(labels, speedups, color=["#2ca02c", "#1f77b4"], alpha=0.8)
+        axes[0].set_title("PyTorch Speedup", fontweight="bold", fontsize=12)
+        axes[0].set_ylabel("Speedup Factor", fontsize=10)
+        axes[0].axhline(y=1, color="black", linestyle="--", alpha=0.5)
+        axes[0].grid(True, alpha=0.3)
+
+        # Add value labels
+        for bar, speedup in zip(bars1, speedups):
+            height = bar.get_height()
+            axes[0].text(
+                bar.get_x() + bar.get_width() / 2.0,
+                height + 0.1,
+                f"{speedup:.1f}x",
+                ha="center",
+                va="bottom",
+                fontweight="bold",
+                fontsize=10,
+            )
+
+        # 2. Time Comparison (Log scale for better visualization)
+        tf_times = [patches_data["tf_mean"], full_data["tf_mean"]]
+        pytorch_times = [patches_data["pytorch_mean"], full_data["pytorch_mean"]]
+
+        x = np.arange(len(labels))
+        width = 0.35
+
+        bars2_tf = axes[1].bar(
+            x - width / 2,
+            tf_times,
+            width,
+            label="TensorFlow",
+            color="#ff7f0e",
+            alpha=0.8,
+        )
+        bars2_pt = axes[1].bar(
+            x + width / 2,
+            pytorch_times,
+            width,
+            label="PyTorch",
+            color="#2ca02c",
+            alpha=0.8,
+        )
+
+        axes[1].set_title("Execution Time", fontweight="bold", fontsize=12)
+        axes[1].set_ylabel("Time (seconds)", fontsize=10)
+        axes[1].set_xticks(x)
+        axes[1].set_xticklabels(labels)
+        axes[1].legend(fontsize=9)
+        axes[1].grid(True, alpha=0.3)
+        axes[1].set_yscale("log")  # Log scale for better visualization
+
+        # 3. Throughput Comparison
+        tf_throughput = [
+            patches_data["tf_throughput_mean"] / 1e6,
+            full_data["tf_throughput_mean"] / 1e6,
+        ]
+        pytorch_throughput = [
+            patches_data["pytorch_throughput_mean"] / 1e6,
+            full_data["pytorch_throughput_mean"] / 1e6,
+        ]
+
+        bars3_tf = axes[2].bar(
+            x - width / 2,
+            tf_throughput,
+            width,
+            label="TensorFlow",
+            color="#ff7f0e",
+            alpha=0.8,
+        )
+        bars3_pt = axes[2].bar(
+            x + width / 2,
+            pytorch_throughput,
+            width,
+            label="PyTorch",
+            color="#2ca02c",
+            alpha=0.8,
+        )
+
+        axes[2].set_title("Throughput", fontweight="bold", fontsize=12)
+        axes[2].set_ylabel("Megapixels/sec", fontsize=10)
+        axes[2].set_xticks(x)
+        axes[2].set_xticklabels(labels)
+        axes[2].legend(fontsize=9)
+        axes[2].grid(True, alpha=0.3)
+
+        # 4. Overall Summary (Text-based)
+        axes[3].axis("off")
+        summary_text = f"""Performance Summary
+
+Average Speedup: {overall['average_speedup']:.1f}x
+
+Time Saved: {overall['total_time_saved']:.1f}s
+
+Category: {overall['performance_category'].title()}
+
+Images Tested: {overall['total_images_tested']}"""
+
+        axes[3].text(
+            0.05,
+            0.95,
+            summary_text,
+            transform=axes[3].transAxes,
+            fontsize=11,
+            verticalalignment="top",
+            fontfamily="monospace",
+            bbox=dict(boxstyle="round,pad=0.3", facecolor="lightblue", alpha=0.7),
+        )
+
+        plt.tight_layout()
+
+        # Save the plot
+        output_path = self.output_dir / "readme_summary.png"
+        plt.savefig(
+            output_path,
+            dpi=self.dpi,
+            bbox_inches="tight",
+            facecolor="white",
+            edgecolor="none",
+        )
+        print(f"✅ README summary chart saved: {output_path}")
+
+        return fig
+
     def create_all_visualizations(self):
         """Create all visualization charts"""
         print("🎨 STARTING BENCHMARK VISUALIZATION")
@@ -895,6 +1084,21 @@ Overall Performance:
 
         print("📊 Creating performance dashboard...")
         figures.append(self.create_system_performance_summary())
+
+        print("📊 Creating compact summary for README...")
+        figures.append(self.create_readme_summary_chart())
+
+        print("🎯 Creating speedup heatmap matrix...")
+        figures.append(self.create_speedup_heatmap())
+
+        print("⚡ Creating performance efficiency radar chart...")
+        figures.append(self.create_efficiency_radar_chart())
+
+        print("🌊 Creating throughput waterfall visualization...")
+        figures.append(self.create_throughput_waterfall())
+
+        print("⏱️ Creating time savings accumulation chart...")
+        figures.append(self.create_time_savings_chart())
 
         # Create summary report
         self.create_summary_report()
