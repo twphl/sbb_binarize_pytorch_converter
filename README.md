@@ -8,7 +8,9 @@ This project provides a toolkit for converting the binarizer model and code comp
 
 ![Performance Summary](output/benchmark_visualizations/readme_summary.png)
 
-*Comprehensive performance comparison showing significant PyTorch speedup across different processing modes*
+*Comprehensive performance comparison showing significant PyTorch speedup across different processing modes.*
+
+**Note**: This comparison should be interpreted with caution as the original TensorFlow implementation from Eynollah does not currently support GPU acceleration. There is an [open GitHub issue](https://github.com/qurator-spk/eynollah/issues/123) from March 2024 regarding GPU support with no clear resolution, meaning the TensorFlow version runs only on CPU while the PyTorch version can leverage GPU acceleration when available.
 
 ## 🌟 Features
 
@@ -301,6 +303,22 @@ The benchmarking system generates comprehensive visualizations to help analyze p
 ![Performance Comparison](output/benchmark_visualizations/performance_comparison.png)
 *Side-by-side comparison of execution times, speedup ratios, and throughput metrics*
 
+### 🎯 Speedup Heatmap Matrix
+![Speedup Heatmap](output/benchmark_visualizations/speedup_heatmap.png)
+*Color-coded heatmap showing PyTorch speedup for each image and processing mode*
+
+### ⚡ Performance Efficiency Radar Chart
+![Efficiency Radar Chart](output/benchmark_visualizations/efficiency_radar_chart.png)
+*Multi-dimensional comparison of speed, throughput, and consistency metrics*
+
+### 🌊 Throughput Waterfall Analysis
+![Throughput Waterfall](output/benchmark_visualizations/throughput_waterfall.png)
+*Step-by-step throughput improvements with percentage gains*
+
+### ⏱️ Cumulative Time & Cost Savings
+![Time Savings Chart](output/benchmark_visualizations/time_savings_chart.png)
+*Projected time and cost savings for different processing volumes*
+
 ### Detailed Timing Analysis
 ![Detailed Timing Analysis](output/benchmark_visualizations/detailed_timing_analysis.png)
 *Per-image performance breakdown for both processing modes*
@@ -318,6 +336,7 @@ All visualizations include:
 - **Adaptive label positioning** for charts with large value differences
 - **Statistical confidence intervals** and error bars
 - **Professional formatting** suitable for reports and presentations
+- **Advanced visual techniques** including heatmaps, radar charts, and waterfall diagrams
 
 ## �🐛 Troubleshooting
 

@@ -1058,6 +1058,355 @@ Images Tested: {overall['total_images_tested']}"""
 
         return fig
 
+    def create_speedup_heatmap(self):
+        """Create a heatmap matrix showing speedup for each image across processing modes"""
+        if not self.plotting_data:
+            return
+
+        fig, ax = plt.subplots(figsize=(12, 8))
+
+        # Prepare data for heatmap
+        image_names = [
+            name.replace(".jpg", "").replace("LBr_", "")
+            for name in self.plotting_data["image_names"][:5]
+        ]
+        speedup_ratios = np.array(self.plotting_data["speedup_ratios"])
+
+        # Reshape data: patches mode (first 5) and full mode (next 5)
+        speedup_patches = speedup_ratios[:5]
+        speedup_full = speedup_ratios[5:]
+
+        # Create matrix for heatmap
+        heatmap_data = np.array([speedup_patches, speedup_full])
+        mode_labels = ["Patches Mode", "Full Mode"]
+
+        # Create heatmap
+        im = ax.imshow(
+            heatmap_data, cmap="RdYlGn", aspect="auto", interpolation="nearest"
+        )
+
+        # Set ticks and labels
+        ax.set_xticks(np.arange(len(image_names)))
+        ax.set_yticks(np.arange(len(mode_labels)))
+        ax.set_xticklabels(image_names, rotation=45, ha="right")
+        ax.set_yticklabels(mode_labels)
+
+        # Add colorbar
+        cbar = plt.colorbar(im, ax=ax)
+        cbar.set_label("PyTorch Speedup Factor (x)", rotation=270, labelpad=20)
+
+        # Add text annotations
+        for i in range(len(mode_labels)):
+            for j in range(len(image_names)):
+                text = ax.text(
+                    j,
+                    i,
+                    f"{heatmap_data[i, j]:.1f}x",
+                    ha="center",
+                    va="center",
+                    color="black",
+                    fontweight="bold",
+                )
+
+        ax.set_title(
+            "PyTorch Speedup Heatmap by Image and Processing Mode",
+            fontsize=14,
+            fontweight="bold",
+            pad=20,
+        )
+        ax.set_xlabel("Image", fontsize=12)
+        ax.set_ylabel("Processing Mode", fontsize=12)
+
+        plt.tight_layout()
+
+        # Save the plot
+        output_path = self.output_dir / "speedup_heatmap.png"
+        plt.savefig(output_path, dpi=self.dpi, bbox_inches="tight")
+        print(f"✅ Speedup heatmap saved: {output_path}")
+
+        return fig
+
+    def create_efficiency_radar_chart(self):
+        """Create a radar chart comparing multiple efficiency metrics"""
+        if not self.summary_data:
+            return
+
+        fig, ax = plt.subplots(figsize=(10, 10), subplot_kw=dict(projection="polar"))
+
+        # Define metrics for radar chart
+        metrics = [
+            "Speed\n(Patches)",
+            "Speed\n(Full)",
+            "Throughput\n(Patches)",
+            "Throughput\n(Full)",
+            "Consistency\n(Patches)",
+            "Consistency\n(Full)",
+        ]
+
+        patches_data = self.summary_data["summary_stats"]["patches_mode"]
+        full_data = self.summary_data["summary_stats"]["full_mode"]
+
+        # Normalize values to 0-10 scale for radar chart
+        tf_values = [
+            10 / patches_data["tf_mean"],  # Speed (inverse of time)
+            10 / full_data["tf_mean"],
+            patches_data["tf_throughput_mean"] / 1e6,  # Throughput in MP/s
+            full_data["tf_throughput_mean"] / 1e6,
+            10 / (1 + patches_data["tf_cv"]),  # Consistency (inverse of CV)
+            10 / (1 + full_data["tf_cv"]),
+        ]
+
+        pytorch_values = [
+            10 / patches_data["pytorch_mean"],
+            10 / full_data["pytorch_mean"],
+            patches_data["pytorch_throughput_mean"] / 1e6,
+            full_data["pytorch_throughput_mean"] / 1e6,
+            10 / (1 + patches_data["pytorch_cv"]),
+            10 / (1 + full_data["pytorch_cv"]),
+        ]
+
+        # Normalize to 0-10 scale
+        max_val = max(max(tf_values), max(pytorch_values))
+        tf_values = [v / max_val * 10 for v in tf_values]
+        pytorch_values = [v / max_val * 10 for v in pytorch_values]
+
+        # Compute angle for each metric
+        angles = np.linspace(0, 2 * np.pi, len(metrics), endpoint=False).tolist()
+        tf_values += tf_values[:1]  # Complete the circle
+        pytorch_values += pytorch_values[:1]
+        angles += angles[:1]
+
+        # Plot radar chart
+        ax.plot(
+            angles, tf_values, "o-", linewidth=2, label="TensorFlow", color="#ff7f0e"
+        )
+        ax.fill(angles, tf_values, alpha=0.25, color="#ff7f0e")
+        ax.plot(
+            angles, pytorch_values, "o-", linewidth=2, label="PyTorch", color="#2ca02c"
+        )
+        ax.fill(angles, pytorch_values, alpha=0.25, color="#2ca02c")
+
+        # Add metric labels
+        ax.set_xticks(angles[:-1])
+        ax.set_xticklabels(metrics, fontsize=10)
+        ax.set_ylim(0, 10)
+        ax.set_title(
+            "Performance Efficiency Radar Chart\n(Larger area = Better performance)",
+            fontsize=14,
+            fontweight="bold",
+            pad=30,
+        )
+        ax.legend(loc="upper right", bbox_to_anchor=(0.1, 0.1))
+        ax.grid(True)
+
+        plt.tight_layout()
+
+        # Save the plot
+        output_path = self.output_dir / "efficiency_radar_chart.png"
+        plt.savefig(output_path, dpi=self.dpi, bbox_inches="tight")
+        print(f"✅ Efficiency radar chart saved: {output_path}")
+
+        return fig
+
+    def create_throughput_waterfall(self):
+        """Create a waterfall chart showing throughput improvements"""
+        if not self.summary_data:
+            return
+
+        fig, ax = plt.subplots(figsize=(12, 8))
+
+        patches_data = self.summary_data["summary_stats"]["patches_mode"]
+        full_data = self.summary_data["summary_stats"]["full_mode"]
+
+        # Data for waterfall (convert to MP/s)
+        tf_patches_throughput = patches_data["tf_throughput_mean"] / 1e6
+        pytorch_patches_throughput = patches_data["pytorch_throughput_mean"] / 1e6
+        tf_full_throughput = full_data["tf_throughput_mean"] / 1e6
+        pytorch_full_throughput = full_data["pytorch_throughput_mean"] / 1e6
+
+        categories = ["TF Patches", "PyTorch\nPatches", "TF Full", "PyTorch\nFull"]
+        values = [
+            tf_patches_throughput,
+            pytorch_patches_throughput,
+            tf_full_throughput,
+            pytorch_full_throughput,
+        ]
+        colors = ["#ff7f0e", "#2ca02c", "#ff7f0e", "#2ca02c"]
+
+        # Create waterfall effect
+        bars = ax.bar(categories, values, color=colors, alpha=0.8, edgecolor="black")
+
+        # Add improvement arrows and percentages
+        improvements = [
+            (pytorch_patches_throughput - tf_patches_throughput)
+            / tf_patches_throughput
+            * 100,
+            (pytorch_full_throughput - tf_full_throughput) / tf_full_throughput * 100,
+        ]
+
+        # Add arrows showing improvements
+        ax.annotate(
+            "",
+            xy=(1, pytorch_patches_throughput),
+            xytext=(0, tf_patches_throughput),
+            arrowprops=dict(arrowstyle="->", lw=2, color="green"),
+        )
+        ax.annotate(
+            "",
+            xy=(3, pytorch_full_throughput),
+            xytext=(2, tf_full_throughput),
+            arrowprops=dict(arrowstyle="->", lw=2, color="green"),
+        )
+
+        # Add improvement percentages
+        ax.text(
+            0.5,
+            max(tf_patches_throughput, pytorch_patches_throughput) + 5,
+            f"+{improvements[0]:.0f}%",
+            ha="center",
+            va="bottom",
+            fontweight="bold",
+            color="green",
+            fontsize=12,
+        )
+        ax.text(
+            2.5,
+            max(tf_full_throughput, pytorch_full_throughput) + 2,
+            f"+{improvements[1]:.0f}%",
+            ha="center",
+            va="bottom",
+            fontweight="bold",
+            color="green",
+            fontsize=12,
+        )
+
+        # Add value labels on bars
+        for bar, value in zip(bars, values):
+            height = bar.get_height()
+            ax.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                height + 0.5,
+                f"{value:.1f}",
+                ha="center",
+                va="bottom",
+                fontweight="bold",
+            )
+
+        ax.set_title(
+            "Throughput Waterfall: TensorFlow vs PyTorch Improvements",
+            fontsize=14,
+            fontweight="bold",
+        )
+        ax.set_ylabel("Throughput (Megapixels/second)", fontsize=12)
+        ax.set_xlabel("Framework and Processing Mode", fontsize=12)
+        ax.grid(True, alpha=0.3)
+
+        plt.tight_layout()
+
+        # Save the plot
+        output_path = self.output_dir / "throughput_waterfall.png"
+        plt.savefig(output_path, dpi=self.dpi, bbox_inches="tight")
+        print(f"✅ Throughput waterfall saved: {output_path}")
+
+        return fig
+
+    def create_time_savings_chart(self):
+        """Create a chart showing cumulative time savings over multiple processing sessions"""
+        if not self.summary_data:
+            return
+
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
+
+        patches_data = self.summary_data["summary_stats"]["patches_mode"]
+        full_data = self.summary_data["summary_stats"]["full_mode"]
+
+        # Simulate processing different numbers of images
+        image_counts = np.array([1, 5, 10, 25, 50, 100, 250, 500, 1000])
+
+        # Calculate cumulative time savings
+        time_saved_patches = (
+            patches_data["total_time_saved"] * image_counts / 5
+        )  # Scale by image count
+        time_saved_full = full_data["total_time_saved"] * image_counts / 5
+
+        # Plot 1: Cumulative time savings
+        ax1.plot(
+            image_counts,
+            time_saved_patches,
+            "o-",
+            linewidth=3,
+            markersize=8,
+            color="#d62728",
+            label="Patches Mode",
+        )
+        ax1.plot(
+            image_counts,
+            time_saved_full,
+            "s-",
+            linewidth=3,
+            markersize=8,
+            color="#9467bd",
+            label="Full Mode",
+        )
+        ax1.fill_between(
+            image_counts, 0, time_saved_patches, alpha=0.3, color="#d62728"
+        )
+        ax1.fill_between(image_counts, 0, time_saved_full, alpha=0.3, color="#9467bd")
+
+        ax1.set_title(
+            "Cumulative Time Savings vs Number of Images Processed",
+            fontsize=12,
+            fontweight="bold",
+        )
+        ax1.set_xlabel("Number of Images Processed", fontsize=11)
+        ax1.set_ylabel("Time Saved (seconds)", fontsize=11)
+        ax1.legend(fontsize=10)
+        ax1.grid(True, alpha=0.3)
+        ax1.set_xscale("log")
+
+        # Plot 2: Cost savings (assuming $0.10 per compute hour)
+        cost_per_hour = 0.10  # dollars
+        cost_saved_patches = time_saved_patches / 3600 * cost_per_hour
+        cost_saved_full = time_saved_full / 3600 * cost_per_hour
+
+        ax2.bar(
+            np.arange(len(image_counts)) - 0.2,
+            cost_saved_patches,
+            0.4,
+            label="Patches Mode",
+            color="#d62728",
+            alpha=0.8,
+        )
+        ax2.bar(
+            np.arange(len(image_counts)) + 0.2,
+            cost_saved_full,
+            0.4,
+            label="Full Mode",
+            color="#9467bd",
+            alpha=0.8,
+        )
+
+        ax2.set_title(
+            "Estimated Cost Savings\n(@ $0.10/compute hour)",
+            fontsize=12,
+            fontweight="bold",
+        )
+        ax2.set_xlabel("Processing Volume", fontsize=11)
+        ax2.set_ylabel("Cost Saved ($)", fontsize=11)
+        ax2.set_xticks(np.arange(len(image_counts)))
+        ax2.set_xticklabels([f"{count}" for count in image_counts], rotation=45)
+        ax2.legend(fontsize=10)
+        ax2.grid(True, alpha=0.3)
+
+        plt.tight_layout()
+
+        # Save the plot
+        output_path = self.output_dir / "time_savings_chart.png"
+        plt.savefig(output_path, dpi=self.dpi, bbox_inches="tight")
+        print(f"✅ Time savings chart saved: {output_path}")
+
+        return fig
+
     def create_all_visualizations(self):
         """Create all visualization charts"""
         print("🎨 STARTING BENCHMARK VISUALIZATION")
